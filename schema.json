@@ -1,0 +1,35 @@
+{
+  "User": {
+    "name": "String (Required)",
+    "email": "String (Required, Unique)",
+    "password": "String (Required, Min 6, Encrypted)",
+    "role": "String (Enum: ['student', 'club_admin', 'super_admin'], Default: 'student')",
+    "club": "ObjectId (Ref: 'Club', optional)"
+  },
+  "Club": {
+    "name": "String (Required, Unique)",
+    "description": "String (Required)",
+    "logoUrl": "String (Default: placeholder url)",
+    "instagramHandle": "String (optional)",
+    "contactEmail": "String (optional)",
+    "members": "[ ObjectId (Ref: 'User') ]"
+  },
+  "Event": {
+    "title": "String (Required)",
+    "description": "String (Required)",
+    "club": "ObjectId (Ref: 'Club', Required)",
+    "date": "Date (Required)",
+    "location": "String (Required)",
+    "locationCoordinates": {
+      "lat": "Number",
+      "lng": "Number"
+    },
+    "bannerUrl": "String (Default: placeholder url)",
+    "attendees": [
+      {
+        "user": "ObjectId (Ref: 'User')",
+        "attended": "Boolean (Default: false)"
+      }
+    ]
+  }
+}
