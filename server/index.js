@@ -23,6 +23,8 @@ app.use(express.urlencoded({ extended: true }));
 const authRoutes = require("./src/routes/authRoutes");
 const clubRoutes = require("./src/routes/clubRoutes");
 const eventRoutes = require("./src/routes/eventRoutes");
+const messageRoutes = require("./src/routes/messageRoutes");
+const Message = require("./src/models/Message"); // Import Message model for saving chat
 
 // Setup Socket.IO for real-time chat
 const io = new Server(server, {
@@ -36,11 +38,35 @@ const io = new Server(server, {
 app.use("/api/auth", authRoutes);
 app.use("/api/clubs", clubRoutes);
 app.use("/api/events", eventRoutes);
+app.use("/api/messages", messageRoutes);
 
 io.on("connection", (socket) => {
   console.log(`User connected: ${socket.id}`);
 
-  // We will add room joining logic for events later
+  // When a user opens a specific club page, they join that club's "room"
+  socket.on("join_room", (room) => {
+    socket.join(room);
+    console.log(`User ${socket.id} joined room: ${room}`);
+  });
+
+  // Listen for a message from a user
+  socket.on("send_message", async (data) => {
+    // data should contain { room, senderName, content }
+    try {
+      // 1. Permanently save message to MongoDB
+      const newMessage = await Message.create({
+        room: data.room,
+        senderName: data.senderName,
+        content: data.content
+      });
+
+      // 2. Instantly broadcast it to everyone else in the room
+      socket.to(data.room).emit("receive_message", newMessage);
+    } catch (error) {
+      console.error("Error saving message:", error);
+    }
+  });
+
   socket.on("disconnect", () => {
     console.log(`User disconnected: ${socket.id}`);
   });
