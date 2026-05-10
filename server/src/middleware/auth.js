@@ -2,6 +2,7 @@ const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 
 // Protect routes - verifies JWT
+//client ne request ke saath token bheja ( client mein localStorage mein store kar rakha hoga.. other places are cookies and browser sessions )
 const protect = async (req, res, next) => {
   let token;
 
@@ -24,7 +25,7 @@ const protect = async (req, res, next) => {
     req.user = await User.findById(decoded.id);
 
     if (!req.user) {
-        return res.status(401).json({ success: false, error: "User not found" });
+      return res.status(401).json({ success: false, error: "User not found" });
     }
 
     next();

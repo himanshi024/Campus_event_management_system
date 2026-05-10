@@ -28,8 +28,14 @@ const clubSchema = new mongoose.Schema(
         ref: "User",
       },
     ],
+    admin: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+    },
   },
   { timestamps: true }
 );
 
 module.exports = mongoose.model("Club", clubSchema);
+
+

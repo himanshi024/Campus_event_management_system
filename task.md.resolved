@@ -1,0 +1,27 @@
+# GatherX Task List
+
+- [x] **Phase 1: Project Initialization & Repo Setup**
+  - [x] Create `client` directory (Vite React app)
+  - [x] Create `server` directory (Express backend)
+  - [x] Set up root folder for concurrent running
+- [x] **Phase 2: Database schema & Auth APIs**
+  - [x] Connect to MongoDB
+  - [x] Create `User` model, Auth routes, JWT middleware
+- [x] **Phase 3: Core API Endpoints & Image Uploads**
+  - [x] Create `Club`, `Event` models
+  - [x] Add basic routes for Club and Event CRUD
+  - [x] Configure Multer and Cloudinary for file uploads (club logos, event banners).
+- [x] **Phase 4: First Draft UI & Layouts**
+  - [x] Set up global CSS/variables
+  - [x] Create core layouts & navbars
+- [ ] **Phase 5: Dashboards & Club Pages**
+  - [ ] Student dashboard view
+  - [ ] Club page and generic views
+- [ ] **Phase 6: QR & Maps Integrations**
+  - [ ] QR code generation & scanning
+  - [ ] Leaflet maps for events
+- [ ] **Phase 7: Real-time Features**
+  - [ ] Add Socket.io for chat
+  - [ ] Integrate Google Gemini AI Chatbot
+- [ ] **Phase 8: Polish & Design**
+  - [ ] Final UI touches and animations

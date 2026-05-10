@@ -13,7 +13,7 @@ const generateToken = (id) => {
 // @access  Public
 const register = async (req, res) => {
   try {
-    const { name, email, password, role } = req.body;
+    const { name, email, password, selectedClubs } = req.body;
 
     // Check if user exists
     const userExists = await User.findOne({ email });
@@ -22,23 +22,35 @@ const register = async (req, res) => {
       return res.status(400).json({ success: false, error: "User already exists" });
     }
 
-    // Create user. If role is passed, we can allow creating different roles, but we should secure 'super_admin' in production!
+    // Force role to 'student' for security
     const user = await User.create({
       name,
       email,
       password,
-      role: role || 'student',
+      role: 'student',
     });
 
     if (user) {
+      // If the user selected clubs during registration, add them to those clubs
+      if (selectedClubs && Array.isArray(selectedClubs) && selectedClubs.length > 0) {
+        const Club = require("../models/Club"); // dynamically import
+        await Promise.all(
+          selectedClubs.map(async (clubId) => {
+            await Club.findByIdAndUpdate(clubId, {
+              $push: { members: user._id }
+            });
+          })
+        );
+      }
+
       res.status(201).json({
         success: true,
         token: generateToken(user._id),
         user: {
-            _id: user._id,
-            name: user.name,
-            email: user.email,
-            role: user.role
+          _id: user._id, // _id is defined word for id in mongodb
+          name: user.name,
+          email: user.email,
+          role: user.role
         }
       });
     } else {
@@ -83,7 +95,7 @@ const login = async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role
-    }
+      }
     });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
@@ -102,7 +114,7 @@ const getMe = async (req, res) => {
       data: user,
     });
   } catch (error) {
-     res.status(500).json({ success: false, error: error.message });
+    res.status(500).json({ success: false, error: error.message });
   }
 };
 
