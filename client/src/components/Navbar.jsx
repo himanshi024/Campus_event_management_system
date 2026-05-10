@@ -16,12 +16,15 @@ const Navbar = () => {
       <Link to="/" style={{ textDecoration: 'none' }}>
         <h1 style={{ color: 'var(--accent-primary)', margin: 0, fontSize: '1.5rem' }}>GatherX</h1>
       </Link>
-      <div style={{ display: 'flex', gap: '1rem' }}>
+      <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
          <Link to="/dashboard">
             <button className="btn-outline">My Dashboard</button>
          </Link>
-         <Link to="/login">
-            <button className="btn-primary">Login / Register</button>
+         <Link to="/login" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>
+            Login
+         </Link>
+         <Link to="/register">
+            <button className="btn-primary">Register</button>
          </Link>
       </div>
     </nav>

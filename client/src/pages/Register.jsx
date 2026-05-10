@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import API from '../api';
 
 const Register = () => {
@@ -110,6 +110,10 @@ const Register = () => {
             {loading ? 'Registering...' : 'Create Account'}
           </button>
         </form>
+
+        <p style={{ textAlign: 'center', marginTop: '2rem', color: 'var(--text-secondary)' }}>
+          Already have an account? <Link to="/login" style={{ color: 'var(--accent-secondary)', textDecoration: 'none' }}>Login here</Link>
+        </p>
       </div>
     </div>
   );
