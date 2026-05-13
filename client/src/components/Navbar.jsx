@@ -24,6 +24,7 @@ const Navbar = () => {
   };
 
   const isAdmin = user && (user.role === 'club_admin' || user.role === 'super_admin');
+  const isSuperAdmin = user && user.role === 'super_admin';
 
   return (
     <nav className="glass-panel" style={{ 
@@ -53,6 +54,12 @@ const Navbar = () => {
             {isAdmin && (
               <Link to="/create-event" style={{ color: 'var(--accent-secondary)', textDecoration: 'none', fontWeight: 500 }}>
                 + Create Event
+              </Link>
+            )}
+            {/* Only super_admin sees Create Club */}
+            {isSuperAdmin && (
+              <Link to="/create-club" style={{ color: 'var(--accent-primary)', textDecoration: 'none', fontWeight: 500 }}>
+                + Create Club
               </Link>
             )}
             <button onClick={handleLogout} className="btn-primary" style={{ background: 'transparent', border: '1px solid var(--accent-primary)', color: 'var(--accent-primary)' }}>
