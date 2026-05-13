@@ -36,7 +36,7 @@ const Home = () => {
       
       <section className="glass-panel" style={{ padding: '2rem', marginBottom: '3rem' }}>
         <h2 style={{ marginBottom: '1.5rem', color: 'var(--accent-secondary)' }}>
-          {user ? `Hi, ${user.name} 👋` : 'Welcome to GatherX 👋'}
+          {user ? `Hi, ${user.name}` : 'Welcome to GatherX 👋'}
         </h2>
         
         <h3 style={{ marginBottom: '1rem' }}>List of all university clubs...</h3>
