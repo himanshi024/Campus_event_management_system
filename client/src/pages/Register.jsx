@@ -35,8 +35,9 @@ const Register = () => {
       const payload = { ...formData, selectedClubs };
       const { data } = await API.post('/auth/register', payload);
       
-      // Save token and navigate to dashboard
+      // Save token and user info, then navigate to dashboard
       localStorage.setItem('token', data.token);
+      localStorage.setItem('user', JSON.stringify(data.user));
       navigate('/dashboard');
     } catch (err) {
       setError(err.response?.data?.error || 'Registration failed. Please try again.');

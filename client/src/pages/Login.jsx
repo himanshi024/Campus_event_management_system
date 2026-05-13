@@ -16,8 +16,9 @@ const Login = () => {
     try {
       const { data } = await API.post('/auth/login', formData);
       
-      // Save token to localStorage for authenticated requests
+      // Save token AND user info to localStorage
       localStorage.setItem('token', data.token);
+      localStorage.setItem('user', JSON.stringify(data.user));
       
       // Navigate to the Dashboard or Home
       navigate('/dashboard');
