@@ -8,6 +8,7 @@ import Register from './pages/Register';
 import Login from './pages/Login';
 import CreateEvent from './pages/CreateEvent';
 import CreateClub from './pages/CreateClub';
+import EventDetail from './pages/EventDetail';
 
 // Placeholder Pages (we will build these in Phase 4/5)
 const Dashboard = () => (
@@ -30,6 +31,7 @@ const App = () => {
         <Route path="/clubs/:id" element={<ClubDetail />} />
         <Route path="/create-event" element={<CreateEvent />} />
         <Route path="/create-club" element={<CreateClub />} />
+        <Route path="/events/:id" element={<EventDetail />} />
       </Routes>
     </Router>
   );

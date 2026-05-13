@@ -6,6 +6,13 @@ const Home = () => {
   const [clubs, setClubs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    // Read logged-in user from localStorage
+    const storedUser = localStorage.getItem('user');
+    if (storedUser) setUser(JSON.parse(storedUser));
+  }, []);
 
   useEffect(() => {
     // Fetch real clubs from MongoDB when the page loads!
@@ -28,7 +35,9 @@ const Home = () => {
     <div style={{ padding: '0 2rem' }}>
       
       <section className="glass-panel" style={{ padding: '2rem', marginBottom: '3rem' }}>
-        <h2 style={{ marginBottom: '1.5rem', color: 'var(--accent-secondary)' }}>Hi Student 👋</h2>
+        <h2 style={{ marginBottom: '1.5rem', color: 'var(--accent-secondary)' }}>
+          {user ? `Hi, ${user.name} 👋` : 'Welcome to GatherX 👋'}
+        </h2>
         
         <h3 style={{ marginBottom: '1rem' }}>List of all university clubs...</h3>
         
