@@ -3,6 +3,7 @@ const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
 const http = require("http");
+const path = require("path");
 const { Server } = require("socket.io");
 const connectDB = require("./src/config/db");
 
@@ -19,14 +20,17 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Serve uploaded banner images as static files
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+
+
 // Route imports
 const authRoutes = require("./src/routes/authRoutes");
 const clubRoutes = require("./src/routes/clubRoutes");
 const eventRoutes = require("./src/routes/eventRoutes");
 const messageRoutes = require("./src/routes/messageRoutes");
+const chatbotRoutes = require("./src/routes/chatbotRoutes");
 const Message = require("./src/models/Message"); // Import Message model for saving chat
-const Event = require("./src/models/Event"); // Import Event model for attendance
-const crypto = require("crypto"); // Node.js built-in for generating secure tokens
 
 // Setup Socket.IO for real-time chat
 const io = new Server(server, {
@@ -41,6 +45,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/clubs", clubRoutes);
 app.use("/api/events", eventRoutes);
 app.use("/api/messages", messageRoutes);
+app.use("/api/chatbot", chatbotRoutes);
 
 io.on("connection", (socket) => {
   console.log(`User connected: ${socket.id}`);
@@ -69,26 +74,19 @@ io.on("connection", (socket) => {
     }
   });
 
-  // Admin triggers attendance for an event
-  socket.on("admin_start_attendance", async (data) => {
-    // data = { eventId, room }
-    try {
-      // Generate a cryptographically secure random token
-      const token = crypto.randomBytes(16).toString("hex");
+  // --- ATTENDANCE FEATURE LOGIC ---
+  // When an admin starts attendance, we generate a token and broadcast it to the club room
+  socket.on("admin_start_attendance", (data) => {
+    // data: { eventId, room }
+    const attendanceToken = Math.random().toString(36).substring(2, 8).toUpperCase();
+    
+    console.log(`Attendance started for event ${data.eventId} in room ${data.room}. Token: ${attendanceToken}`);
 
-      // Save the token to the Event document in MongoDB
-      await Event.findByIdAndUpdate(data.eventId, { attendanceToken: token });
-
-      console.log(`Attendance started for event ${data.eventId} in room ${data.room}`);
-
-      // Broadcast the attendance prompt to ALL students in this room
-      io.to(data.room).emit("receive_attendance_prompt", {
-        eventId: data.eventId,
-        attendanceToken: token
-      });
-    } catch (error) {
-      console.error("Error starting attendance:", error);
-    }
+    // Broadcast to everyone in the club room (including the admin to show the QR)
+    io.in(data.room).emit("receive_attendance_prompt", {
+      eventId: data.eventId,
+      attendanceToken: attendanceToken
+    });
   });
 
   socket.on("disconnect", () => {

@@ -1,21 +1,23 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap');
 
 :root {
   /* Rich Dark Theme Palette */
   --bg-base: #0f1016;
   --bg-surface: #1a1b23;
   --bg-surface-elevated: #252631;
-  
+
   /* Accents */
-  --accent-primary: #ff4766; /* Vibrant GatherX red/pink */
+  --accent-primary: #ff4766;
+  /* Vibrant GatherX red/pink */
   --accent-primary-hover: #ff2a4d;
-  --accent-secondary: #3b82f6; /* Student hi-blue */
-  
+  --accent-secondary: #3b82f6;
+  /* Student hi-blue */
+
   /* Text */
   --text-primary: #ffffff;
   --text-secondary: #94a3b8;
   --text-muted: #64748b;
-  
+
   /* Glassmorphism */
   --glass-bg: rgba(26, 27, 35, 0.7);
   --glass-border: rgba(255, 255, 255, 0.08);
@@ -41,10 +43,17 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-weight: 600;
-  letter-spacing: -0.02em;
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
+
 
 /* Glassmorphism Utility Classes */
 .glass-panel {
@@ -68,6 +77,20 @@ h1, h2, h3, h4, h5, h6 {
   transform: translateY(-4px);
   border-color: var(--accent-primary);
   box-shadow: 0 10px 20px rgba(255, 71, 102, 0.1);
+}
+
+.card-title {
+  background: linear-gradient(135deg, #fff 0%, var(--text-secondary) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-size: 1.1rem;
+  transition: all var(--transition-fast);
+}
+
+.glass-card:hover .card-title {
+  background: linear-gradient(135deg, #fff 0%, var(--accent-primary) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 /* Premium Buttons */
@@ -144,19 +167,41 @@ textarea.input-field {
 ::-webkit-scrollbar {
   width: 8px;
 }
+
 ::-webkit-scrollbar-track {
   background: var(--bg-base);
 }
+
 ::-webkit-scrollbar-thumb {
   background: var(--bg-surface-elevated);
   border-radius: 4px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
   background: var(--text-muted);
 }
 
 /* Pulse animation for live attendance prompt */
 @keyframes pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 71, 102, 0.4); }
-  50% { box-shadow: 0 0 0 10px rgba(255, 71, 102, 0); }
+
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 71, 102, 0.4);
+  }
+
+  50% {
+    box-shadow: 0 0 0 10px rgba(255, 71, 102, 0);
+  }
+}
+
+.home-feature-card {
+  background: rgba(255, 71, 102, 0.05);
+  border: 1px solid var(--accent-primary) !important; /* Force red border */
+  transition: all var(--transition-fast);
+}
+
+.home-feature-card:hover {
+  background: rgba(77, 255, 136, 0.05);
+  border-color: #4dff88 !important; /* Force green border on hover */
+  box-shadow: 0 0 20px rgba(77, 255, 136, 0.15);
 }

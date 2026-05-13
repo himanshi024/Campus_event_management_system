@@ -8,6 +8,7 @@ const CreateEvent = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [file, setFile] = useState(null); // File state for banner upload
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -29,6 +30,12 @@ const CreateEvent = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  const handleFileChange = (e) => {
+    if (e.target.files && e.target.files[0]) {
+      setFile(e.target.files[0]);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -36,18 +43,38 @@ const CreateEvent = () => {
     setSuccess('');
 
     try {
-      const payload = { ...formData };
+      // Use FormData since we're uploading a file (multipart/form-data)
+      const submitData = new FormData();
+      submitData.append('title', formData.title);
+      submitData.append('description', formData.description);
+      submitData.append('club', formData.club);
+      submitData.append('date', formData.date);
+      submitData.append('location', formData.location);
+      
       // Only include coordinates if both are provided
-      if (!payload.lat || !payload.lng) {
-        delete payload.lat;
-        delete payload.lng;
+      if (formData.lat && formData.lng) {
+        submitData.append('lat', formData.lat);
+        submitData.append('lng', formData.lng);
       }
 
-      const { data } = await API.post('/events', payload);
+      // Append the banner file if one was selected
+      if (file) {
+        submitData.append('banner', file);
+      }
+
+      // Axios requires specific headers for FormData, but our API instance usually handles it
+      // Let's explicitly set the Content-Type just to be safe
+      const { data } = await API.post('/events', submitData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      });
+      
       setSuccess(`Event "${data.data.title}" created successfully!`);
       
       // Reset form
       setFormData({ title: '', description: '', club: '', date: '', location: '', lat: '', lng: '' });
+      setFile(null);
       
       // Redirect to home after 2 seconds
       setTimeout(() => navigate('/'), 2000);
@@ -120,6 +147,17 @@ const CreateEvent = () => {
               type="text" name="location" className="input-field" required
               placeholder="e.g. Main Auditorium, Block A"
               value={formData.location} onChange={handleChange}
+            />
+          </div>
+
+          {/* Banner Upload */}
+          <div>
+            <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>Event Banner (Optional)</label>
+            <input
+              type="file" accept="image/png, image/jpeg, image/webp"
+              className="input-field"
+              onChange={handleFileChange}
+              style={{ padding: '0.6rem', background: 'rgba(255,255,255,0.05)' }}
             />
           </div>
 

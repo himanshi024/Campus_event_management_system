@@ -28,6 +28,12 @@ const clubSchema = new mongoose.Schema(
         ref: "User",
       },
     ],
+    pendingMembers: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+      },
+    ],
     admin: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",

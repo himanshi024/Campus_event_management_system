@@ -32,13 +32,70 @@ const ClubDetail = () => {
     fetchData();
   }, [id]);
 
+  const [joining, setJoining] = useState(false);
+  const [joinStatus, setJoinStatus] = useState('');
+
+  // Get current user ID to check membership
+  const currentUser = storedUser ? JSON.parse(storedUser) : null;
+  const isMember = club?.members?.includes(currentUser?.id);
+  const isPending = club?.pendingMembers?.includes(currentUser?.id);
+
+  const handleJoinClub = async () => {
+    setJoining(true);
+    try {
+      await API.post(`/clubs/${id}/join`);
+      setJoinStatus('success');
+      // Refresh club data to show "Pending" or "Member" status
+      const { data } = await API.get(`/clubs/${id}`);
+      setClub(data.data);
+    } catch (err) {
+      setJoinStatus(err.response?.data?.error || 'Failed to join');
+    } finally {
+      setJoining(false);
+    }
+  };
+
   if (loading) return <div style={{ padding: '2rem', color: 'var(--text-secondary)' }}>Loading Club Info...</div>;
   if (!club) return <div style={{ padding: '2rem', color: 'var(--accent-primary)' }}>Club not found.</div>;
 
   return (
     <div style={{ padding: '0 2rem' }}>
       {/* Club Header */}
-      <div className="glass-panel" style={{ padding: '3rem', textAlign: 'center', marginBottom: '2rem' }}>
+      <div className="glass-panel" style={{ padding: '3rem', textAlign: 'center', marginBottom: '2rem', position: 'relative' }}>
+        
+        {/* Join Button (Floating Top Right) */}
+        <div style={{ position: 'absolute', top: '1.5rem', right: '1.5rem' }}>
+          {isMember ? (
+            <span style={{ padding: '0.6rem 1.2rem', background: 'rgba(77,255,136,0.1)', color: '#4dff88', border: '1px solid #4dff88', borderRadius: '24px', fontSize: '0.9rem', fontWeight: 600 }}>
+              ✓ Member
+            </span>
+          ) : isPending ? (
+            <span style={{ padding: '0.6rem 1.2rem', background: 'rgba(255,255,255,0.05)', color: 'var(--text-secondary)', border: '1px solid var(--glass-border)', borderRadius: '24px', fontSize: '0.9rem', fontWeight: 500 }}>
+              ⌛ Pending Approval
+            </span>
+          ) : (
+            <button 
+              className="btn-primary" 
+              onClick={handleJoinClub} 
+              disabled={joining}
+              style={{ borderRadius: '24px', padding: '0.6rem 1.5rem' }}
+            >
+              {joining ? 'Requesting...' : '+ Join Club'}
+            </button>
+          )}
+          {joinStatus && joinStatus !== 'success' && <p style={{ color: '#ff4d4d', fontSize: '0.75rem', marginTop: '0.5rem' }}>{joinStatus}</p>}
+        </div>
+
+        {club.logoUrl && (
+          <div style={{ width: '120px', height: '120px', margin: '0 auto 1.5rem', borderRadius: '50%', overflow: 'hidden', border: '3px solid var(--accent-primary)' }}>
+            <img 
+              src={club.logoUrl} 
+              alt={club.name} 
+              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              onError={(e) => { e.target.style.display = 'none'; }}
+            />
+          </div>
+        )}
         <h1 style={{ color: 'var(--accent-primary)', fontSize: '2.5rem', marginBottom: '1rem' }}>{club.name}</h1>
         <p style={{ color: 'var(--text-secondary)', fontSize: '1.2rem' }}>{club.description}</p>
         {club.contactEmail && (
@@ -46,8 +103,8 @@ const ClubDetail = () => {
         )}
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem', alignItems: 'start' }}>
-        {/* Left Column: Events */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr', gap: '2rem', alignItems: 'start' }}>
+        {/* Left Column: Events Grid */}
         <div>
           <h2 style={{ marginBottom: '1.5rem' }}>Upcoming Club Events</h2>
           {events.length === 0 ? (
@@ -55,21 +112,29 @@ const ClubDetail = () => {
               <p style={{ color: 'var(--text-secondary)' }}>No events scheduled yet. Check back soon!</p>
             </div>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1.5rem' }}>
               {events.map(event => (
                 <Link key={event._id} to={`/events/${event._id}`} style={{ textDecoration: 'none' }}>
-                  <div className="glass-card" style={{ cursor: 'pointer' }}>
-                    <h3 style={{ marginBottom: '0.5rem', color: 'var(--text-primary)' }}>{event.title}</h3>
-                    <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '0.5rem' }}>
-                      {event.description?.substring(0, 80)}...
-                    </p>
-                    <div style={{ display: 'flex', gap: '1rem', fontSize: '0.8rem', color: 'var(--accent-secondary)' }}>
-                      <span>📅 {new Date(event.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
-                      <span>📍 {event.location}</span>
+                  <div className="glass-card" style={{ cursor: 'pointer', padding: 0, overflow: 'hidden', height: '100%', display: 'flex', flexDirection: 'column' }}>
+                    {event.bannerUrl && (
+                      <div style={{ width: '100%', aspectRatio: '1 / 1', overflow: 'hidden' }}>
+                        <img 
+                          src={event.bannerUrl} 
+                          alt={event.title} 
+                          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                          onError={(e) => { e.target.parentElement.style.display = 'none'; }}
+                        />
+                      </div>
+                    )}
+                    <div style={{ padding: '1.2rem', flex: 1, display: 'flex', flexDirection: 'column' }}>
+                      <h3 className="card-title" style={{ marginBottom: '0.5rem', fontSize: '1.1rem' }}>{event.title}</h3>
+                      <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginBottom: '1rem', flex: 1 }}>
+                        {event.description?.substring(0, 100)}...
+                      </p>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', fontSize: '0.75rem', color: 'var(--accent-secondary)', borderTop: '1px solid var(--glass-border)', paddingTop: '0.8rem' }}>
+                        <span>📅 {new Date(event.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} • 📍 {event.location}</span>
+                      </div>
                     </div>
-                    <p style={{ marginTop: '0.75rem', fontSize: '0.8rem', color: 'var(--accent-primary)', fontWeight: 500 }}>
-                      View Details & Chat →
-                    </p>
                   </div>
                 </Link>
               ))}

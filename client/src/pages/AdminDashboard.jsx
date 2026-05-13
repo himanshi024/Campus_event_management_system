@@ -14,6 +14,13 @@ const AdminDashboard = () => {
   const storedUser = localStorage.getItem('user');
   const currentUser = storedUser ? JSON.parse(storedUser) : null;
 
+  // Security: Redirect students away from admin panel
+  useEffect(() => {
+    if (currentUser && currentUser.role === 'student') {
+      window.location.href = '/student-dashboard';
+    }
+  }, [currentUser]);
+
   useEffect(() => {
     const fetchEvents = async () => {
       try {
@@ -33,7 +40,7 @@ const AdminDashboard = () => {
     // We pass the clubId as the room so all students in that club's chat receive it.
     socket.emit("admin_start_attendance", {
       eventId: event._id,
-      room: event.club._id || event.club
+      room: event._id // Use the event's specific room ID
     });
 
     // Listen once for the broadcast echo to get the token for QR display

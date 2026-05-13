@@ -47,19 +47,37 @@ const Navbar = () => {
             <span style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
               Hi, {user.name}
             </span>
-            <Link to="/dashboard">
-               <button className="btn-outline">My Dashboard</button>
-            </Link>
+            
+            {/* If student, show single dashboard link */}
+            {user.role === 'student' && (
+              <Link to="/dashboard">
+                <button className="btn-outline">My Dashboard</button>
+              </Link>
+            )}
+
+            {/* If admin, show both dashboards as requested */}
+            {isAdmin && (
+              <>
+                <Link to="/dashboard">
+                  <button className="btn-outline">Admin Panel</button>
+                </Link>
+                <Link to="/student-dashboard">
+                  <button className="btn-outline" style={{ borderColor: 'var(--accent-secondary)', color: 'var(--accent-secondary)' }}>Student View</button>
+                </Link>
+              </>
+            )}
+
             {/* Only admins see Create Event */}
             {isAdmin && (
               <Link to="/create-event" style={{ color: 'var(--accent-secondary)', textDecoration: 'none', fontWeight: 500 }}>
-                + Create Event
+                + Event
               </Link>
             )}
+            
             {/* Only super_admin sees Create Club */}
             {isSuperAdmin && (
               <Link to="/create-club" style={{ color: 'var(--accent-primary)', textDecoration: 'none', fontWeight: 500 }}>
-                + Create Club
+                + Club
               </Link>
             )}
             <button onClick={handleLogout} className="btn-primary" style={{ background: 'transparent', border: '1px solid var(--accent-primary)', color: 'var(--accent-primary)' }}>

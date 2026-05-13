@@ -7,6 +7,7 @@ const CreateClub = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [file, setFile] = useState(null);
   const [formData, setFormData] = useState({
     name: '',
     description: '',
@@ -18,6 +19,12 @@ const CreateClub = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  const handleFileChange = (e) => {
+    if (e.target.files && e.target.files[0]) {
+      setFile(e.target.files[0]);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -25,11 +32,27 @@ const CreateClub = () => {
     setSuccess('');
 
     try {
-      const { data } = await API.post('/clubs', formData);
+      const submitData = new FormData();
+      submitData.append('name', formData.name);
+      submitData.append('description', formData.description);
+      submitData.append('instagramHandle', formData.instagramHandle);
+      submitData.append('contactEmail', formData.contactEmail);
+      
+      if (file) {
+        submitData.append('logo', file);
+      }
+
+      const { data } = await API.post('/clubs', submitData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      });
+      
       setSuccess(`Club "${data.data.name}" created successfully!`);
       
       // Reset form
       setFormData({ name: '', description: '', instagramHandle: '', contactEmail: '' });
+      setFile(null);
       
       // Redirect to home after 2 seconds
       setTimeout(() => navigate('/'), 2000);
@@ -84,6 +107,16 @@ const CreateClub = () => {
               type="email" name="contactEmail" className="input-field"
               placeholder="ieee@university.edu"
               value={formData.contactEmail} onChange={handleChange}
+            />
+          </div>
+
+          <div>
+            <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>Club Logo (Optional)</label>
+            <input
+              type="file" accept="image/png, image/jpeg, image/webp"
+              className="input-field"
+              onChange={handleFileChange}
+              style={{ padding: '0.6rem', background: 'rgba(255,255,255,0.05)' }}
             />
           </div>
 

@@ -58,43 +58,78 @@ const EventDetail = () => {
         </Link>
       )}
 
-      {/* Event Header */}
-      <div className="glass-panel" style={{ padding: '2.5rem', marginBottom: '2rem' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
-          <div>
-            <h1 style={{ color: 'var(--accent-primary)', fontSize: '2rem', marginBottom: '0.75rem' }}>{event.title}</h1>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '1rem', marginBottom: '1rem', maxWidth: '600px' }}>{event.description}</p>
-            <div style={{ display: 'flex', gap: '2rem', fontSize: '0.9rem', flexWrap: 'wrap' }}>
-              <span style={{ color: 'var(--accent-secondary)' }}>
-                📅 {new Date(event.date).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-              </span>
-              <span style={{ color: 'var(--accent-secondary)' }}>
-                🕐 {new Date(event.date).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
-              </span>
-              <span style={{ color: 'var(--accent-secondary)' }}>
-                📍 {event.location}
-              </span>
-              <span style={{ color: 'var(--text-secondary)' }}>
-                👥 {event.attendees?.length || 0} RSVP'd
-              </span>
+      {/* Event Header with Poster-aware Layout */}
+      <div className="glass-panel" style={{ padding: '2rem', marginBottom: '2rem' }}>
+        <div style={{ display: 'flex', gap: '2.5rem', flexWrap: 'wrap', alignItems: 'flex-start' }}>
+          
+          {/* Poster Section (Instagram Size) */}
+          {event.bannerUrl && (
+            <div style={{ 
+              flex: '0 0 320px', 
+              width: '320px', 
+              aspectRatio: '1 / 1', 
+              borderRadius: '16px', 
+              overflow: 'hidden', 
+              border: '1px solid var(--glass-border)',
+              boxShadow: '0 10px 30px rgba(0,0,0,0.4)'
+            }}>
+              <img 
+                src={event.bannerUrl} 
+                alt={event.title} 
+                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                onError={(e) => { e.target.parentElement.style.display = 'none'; }}
+              />
             </div>
-          </div>
+          )}
 
-          {/* RSVP Button */}
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.5rem' }}>
-            <button
-              className="btn-primary"
-              onClick={handleRSVP}
-              disabled={rsvpLoading}
-              style={{ padding: '0.8rem 2rem', fontSize: '1rem' }}
-            >
-              {rsvpLoading ? 'Registering...' : '✅ RSVP for Event'}
-            </button>
-            {rsvpMessage && (
-              <p style={{ fontSize: '0.85rem', color: rsvpMessage.includes('registered') ? '#4dff88' : '#ff4d4d' }}>
-                {rsvpMessage}
-              </p>
-            )}
+          {/* Details Section */}
+          <div style={{ flex: '1', minWidth: '300px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.5rem' }}>
+              <div>
+                <h1 style={{ color: 'var(--accent-primary)', fontSize: '2.5rem', marginBottom: '0.5rem' }}>{event.title}</h1>
+                <div style={{ display: 'flex', gap: '1.5rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
+                  <span style={{ color: 'var(--accent-secondary)', fontSize: '0.95rem' }}>
+                    📅 {new Date(event.date).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}
+                  </span>
+                  <span style={{ color: 'var(--accent-secondary)', fontSize: '0.95rem' }}>
+                    🕐 {new Date(event.date).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
+                  </span>
+                </div>
+              </div>
+
+              {/* RSVP Button */}
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.5rem' }}>
+                <button
+                  className="btn-primary"
+                  onClick={handleRSVP}
+                  disabled={rsvpLoading}
+                  style={{ padding: '0.8rem 2rem', fontSize: '1rem' }}
+                >
+                  {rsvpLoading ? 'Registering...' : '✅ RSVP for Event'}
+                </button>
+                {rsvpMessage && (
+                  <p style={{ fontSize: '0.85rem', color: rsvpMessage.includes('registered') ? '#4dff88' : '#ff4d4d' }}>
+                    {rsvpMessage}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div style={{ background: 'rgba(255,255,255,0.03)', padding: '1.5rem', borderRadius: '12px', border: '1px solid var(--glass-border)' }}>
+              <h3 style={{ fontSize: '1.1rem', marginBottom: '0.75rem', color: 'var(--text-primary)' }}>About this event</h3>
+              <p style={{ color: 'var(--text-secondary)', lineHeight: '1.6', fontSize: '1rem' }}>{event.description}</p>
+              
+              <div style={{ marginTop: '1.5rem', display: 'flex', gap: '2rem', borderTop: '1px solid var(--glass-border)', paddingTop: '1rem' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '0.25rem' }}>Location</label>
+                  <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>📍 {event.location}</span>
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '0.25rem' }}>Attendance</label>
+                  <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>👥 {event.attendees?.length || 0} Registered</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
