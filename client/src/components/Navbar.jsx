@@ -20,6 +20,9 @@ const Navbar = () => {
          <Link to="/dashboard">
             <button className="btn-outline">My Dashboard</button>
          </Link>
+         <Link to="/create-event" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>
+            + Create Event
+         </Link>
          <Link to="/login" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>
             Login
          </Link>

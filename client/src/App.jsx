@@ -6,6 +6,7 @@ import ClubDetail from './pages/ClubDetail';
 import QRScanner from './components/QRScanner';
 import Register from './pages/Register';
 import Login from './pages/Login';
+import CreateEvent from './pages/CreateEvent';
 
 // Placeholder Pages (we will build these in Phase 4/5)
 const Dashboard = () => (
@@ -26,6 +27,7 @@ const App = () => {
         <Route path="/login" element={<Login />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/clubs/:id" element={<ClubDetail />} />
+        <Route path="/create-event" element={<CreateEvent />} />
       </Routes>
     </Router>
   );

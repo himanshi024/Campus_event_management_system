@@ -25,6 +25,8 @@ const clubRoutes = require("./src/routes/clubRoutes");
 const eventRoutes = require("./src/routes/eventRoutes");
 const messageRoutes = require("./src/routes/messageRoutes");
 const Message = require("./src/models/Message"); // Import Message model for saving chat
+const Event = require("./src/models/Event"); // Import Event model for attendance
+const crypto = require("crypto"); // Node.js built-in for generating secure tokens
 
 // Setup Socket.IO for real-time chat
 const io = new Server(server, {
@@ -64,6 +66,28 @@ io.on("connection", (socket) => {
       socket.to(data.room).emit("receive_message", newMessage);
     } catch (error) {
       console.error("Error saving message:", error);
+    }
+  });
+
+  // Admin triggers attendance for an event
+  socket.on("admin_start_attendance", async (data) => {
+    // data = { eventId, room }
+    try {
+      // Generate a cryptographically secure random token
+      const token = crypto.randomBytes(16).toString("hex");
+
+      // Save the token to the Event document in MongoDB
+      await Event.findByIdAndUpdate(data.eventId, { attendanceToken: token });
+
+      console.log(`Attendance started for event ${data.eventId} in room ${data.room}`);
+
+      // Broadcast the attendance prompt to ALL students in this room
+      io.to(data.room).emit("receive_attendance_prompt", {
+        eventId: data.eventId,
+        attendanceToken: token
+      });
+    } catch (error) {
+      console.error("Error starting attendance:", error);
     }
   });
 

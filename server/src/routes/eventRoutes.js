@@ -2,7 +2,8 @@ const express = require("express");
 const {
   getEvents,
   createEvent,
-  rsvpEvent
+  rsvpEvent,
+  markAttendance
 } = require("../controllers/eventController");
 
 const { protect, authorize } = require("../middleware/auth");
@@ -19,5 +20,9 @@ router
 router
   .route("/:id/rsvp")
   .post(protect, authorize("student", "club_admin", "super_admin"), rsvpEvent);
+
+router
+  .route("/:id/attend")
+  .post(protect, markAttendance);
 
 module.exports = router;

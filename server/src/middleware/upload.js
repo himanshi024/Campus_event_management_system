@@ -17,6 +17,7 @@ const storage = new CloudinaryStorage({
   },
 });
 
+//middleware
 const upload = multer({ storage: storage });
 
 module.exports = upload;
