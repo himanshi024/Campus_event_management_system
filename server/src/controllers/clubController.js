@@ -5,7 +5,9 @@ const Club = require("../models/Club");
 // @access  Public
 const getClubs = async (req, res) => {
   try {
-    const clubs = await Club.find().populate("members", "name email");
+    const clubs = await Club.find()
+      .populate("members", "name email")
+      .populate("pendingMembers", "name email");
     res.status(200).json({ success: true, count: clubs.length, data: clubs });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
@@ -17,7 +19,9 @@ const getClubs = async (req, res) => {
 // @access  Public
 const getClub = async (req, res) => {
   try {
-    const club = await Club.findById(req.params.id).populate("members", "name email");
+    const club = await Club.findById(req.params.id)
+      .populate("members", "name email")
+      .populate("pendingMembers", "name email");
     if (!club) {
       return res.status(404).json({ success: false, error: "Club not found" });
     }

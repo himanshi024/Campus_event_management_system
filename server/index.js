@@ -47,45 +47,77 @@ app.use("/api/events", eventRoutes);
 app.use("/api/messages", messageRoutes);
 app.use("/api/chatbot", chatbotRoutes);
 
+const usersInRooms = {}; // { roomName: [ {socketId, userName} ] }
+
 io.on("connection", (socket) => {
   console.log(`User connected: ${socket.id}`);
 
-  // When a user opens a specific club page, they join that club's "room"
-  socket.on("join_room", (room) => {
+  // 🔍 DEBUG: Log EVERY event that hits the server
+  socket.onAny((eventName, args) => {
+    console.log(`📡 EVENT RECEIVED: [${eventName}]`, args);
+  });
+
+  // When a user joins a club room
+  socket.on("join_room", (data) => {
+    // data should now be { room, userName }
+    const { room, userName } = data;
     socket.join(room);
-    console.log(`User ${socket.id} joined room: ${room}`);
+    
+    // Add user to the room's active list
+    if (!usersInRooms[room]) usersInRooms[room] = [];
+    
+    // Avoid duplicates by checking userId
+    const alreadyInRoom = usersInRooms[room].find(u => u.userId === data.userId);
+    if (!alreadyInRoom) {
+      usersInRooms[room].push({ 
+        socketId: socket.id, 
+        userName: data.userName, 
+        userId: data.userId 
+      });
+    } else {
+      // If user is already there, update their socketId to the latest one
+      alreadyInRoom.socketId = socket.id;
+    }
+
+    console.log(`${userName} joined room: ${room}`);
+
+    // Broadcast updated user list to everyone in the room
+    io.in(room).emit("update_user_list", usersInRooms[room]);
   });
 
   // Listen for a message from a user
   socket.on("send_message", async (data) => {
-    // data should contain { room, senderName, content }
+    console.log(`📩 Message received for room ${data.room}: "${data.content}"`);
     try {
-      // 1. Permanently save message to MongoDB
       const newMessage = await Message.create({
         room: data.room,
         senderName: data.senderName,
         content: data.content
       });
-
-      // 2. Instantly broadcast it to everyone else in the room
-      socket.to(data.room).emit("receive_message", newMessage);
+      // Broadcast to everyone in the room (Safe & Persistent)
+      io.in(data.room).emit("receive_message", newMessage);
     } catch (error) {
-      console.error("Error saving message:", error);
+      console.error("❌ Error saving message:", error);
     }
   });
 
   // --- ATTENDANCE FEATURE LOGIC ---
-  // When an admin starts attendance, we generate a token and broadcast it to the club room
   socket.on("admin_start_attendance", (data) => {
-    // data: { eventId, room }
     const attendanceToken = Math.random().toString(36).substring(2, 8).toUpperCase();
-    
-    console.log(`Attendance started for event ${data.eventId} in room ${data.room}. Token: ${attendanceToken}`);
-
-    // Broadcast to everyone in the club room (including the admin to show the QR)
     io.in(data.room).emit("receive_attendance_prompt", {
       eventId: data.eventId,
       attendanceToken: attendanceToken
+    });
+  });
+
+  socket.on("disconnecting", () => {
+    // Clean up user from all rooms they were in
+    socket.rooms.forEach(room => {
+      if (usersInRooms[room]) {
+        usersInRooms[room] = usersInRooms[room].filter(u => u.socketId !== socket.id);
+        // Notify others in the room
+        io.in(room).emit("update_user_list", usersInRooms[room]);
+      }
     });
   });
 

@@ -8,6 +8,7 @@ const socket = io('http://localhost:5000');
 
 const AdminDashboard = () => {
   const [events, setEvents] = useState([]);
+  const [clubs, setClubs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeAttendance, setActiveAttendance] = useState(null); // { eventId, token, eventTitle }
 
@@ -21,19 +22,34 @@ const AdminDashboard = () => {
     }
   }, [currentUser]);
 
+  const fetchData = async () => {
+    try {
+      const [eventsRes, clubsRes] = await Promise.all([
+        API.get('/events'),
+        API.get('/clubs')
+      ]);
+      setEvents(eventsRes.data.data);
+      setClubs(clubsRes.data.data);
+    } catch (err) {
+      console.error("Error fetching admin data:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchEvents = async () => {
-      try {
-        const { data } = await API.get('/events');
-        setEvents(data.data);
-      } catch (err) {
-        console.error("Error fetching events:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchEvents();
+    fetchData();
   }, []);
+
+  const handleApprove = async (clubId, userId) => {
+    try {
+      await API.post(`/clubs/${clubId}/approve/${userId}`);
+      // Refresh data
+      fetchData();
+    } catch (err) {
+      alert(err.response?.data?.error || "Approval failed");
+    }
+  };
 
   const startAttendance = (event) => {
     // The server generates the token and broadcasts it.
@@ -100,6 +116,40 @@ const AdminDashboard = () => {
           </button>
         </div>
       )}
+
+      {/* Pending Approvals Section */}
+      <h2 style={{ marginBottom: '1.5rem', marginTop: '3rem' }}>Pending Membership Requests</h2>
+      <div className="glass-panel" style={{ padding: '1.5rem', marginBottom: '2rem' }}>
+        {clubs.every(c => c.pendingMembers.length === 0) ? (
+          <p style={{ color: 'var(--text-secondary)', textAlign: 'center' }}>No pending requests at the moment.</p>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            {clubs.map(club => club.pendingMembers.map(user => (
+              <div key={`${club._id}-${user._id}`} style={{ 
+                display: 'flex', 
+                justifyContent: 'space-between', 
+                alignItems: 'center', 
+                padding: '1rem', 
+                background: 'rgba(255,255,255,0.03)', 
+                borderRadius: '12px',
+                border: '1px solid var(--glass-border)'
+              }}>
+                <div>
+                  <strong style={{ color: 'var(--text-primary)', display: 'block' }}>{user.name}</strong>
+                  <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Wants to join <strong>{club.name}</strong></span>
+                </div>
+                <button 
+                  onClick={() => handleApprove(club._id, user._id)}
+                  className="btn-primary" 
+                  style={{ padding: '0.5rem 1.5rem', fontSize: '0.85rem' }}
+                >
+                  Approve
+                </button>
+              </div>
+            )))}
+          </div>
+        )}
+      </div>
 
       {/* Events List */}
       <h2 style={{ marginBottom: '1.5rem' }}>Your Events</h2>

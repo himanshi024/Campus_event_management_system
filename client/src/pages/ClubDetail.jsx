@@ -35,10 +35,16 @@ const ClubDetail = () => {
   const [joining, setJoining] = useState(false);
   const [joinStatus, setJoinStatus] = useState('');
 
-  // Get current user ID to check membership
+  // Get current user ID to check membership (Handling populated objects)
   const currentUser = storedUser ? JSON.parse(storedUser) : null;
-  const isMember = club?.members?.includes(currentUser?.id);
-  const isPending = club?.pendingMembers?.includes(currentUser?.id);
+  
+  const isMember = currentUser?.role === 'super_admin' || club?.members?.some(m => 
+    (typeof m === 'string' ? m : m._id) === currentUser?._id
+  );
+  
+  const isPending = club?.pendingMembers?.some(m => 
+    (typeof m === 'string' ? m : m._id) === currentUser?._id
+  ) && currentUser?.role !== 'super_admin';
 
   const handleJoinClub = async () => {
     setJoining(true);
@@ -144,7 +150,7 @@ const ClubDetail = () => {
 
         {/* Right Column: Club-Wide Chat */}
         <div>
-          <Chat roomId={id} currentUserName={currentUserName} />
+          <Chat roomId={id} currentUserName={currentUserName} isMember={isMember} />
         </div>
       </div>
     </div>

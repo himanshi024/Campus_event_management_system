@@ -5,11 +5,12 @@ import API from '../api';
 // Connect to the backend Socket.io server
 const socket = io('http://localhost:5000');
 
-const Chat = ({ roomId, currentUserName }) => {
+const Chat = ({ roomId, currentUserName, isMember, lockedMessage }) => {
   const [messages, setMessages] = useState([]);
   const [currentMessage, setCurrentMessage] = useState("");
   const [attendancePrompt, setAttendancePrompt] = useState(null); // { eventId, attendanceToken }
   const [attendanceStatus, setAttendanceStatus] = useState(''); // success / error message
+  const [onlineUsers, setOnlineUsers] = useState([]); // Array of {socketId, userName}
   const messagesEndRef = useRef(null);
 
   useEffect(() => {
@@ -24,29 +25,56 @@ const Chat = ({ roomId, currentUserName }) => {
     };
     fetchHistory();
 
-    // 2. Join the Socket Room
-    socket.emit("join_room", roomId);
+    // 2. Join the Socket Room with User Info
+    const storedUser = localStorage.getItem('user');
+    const currentUser = storedUser ? JSON.parse(storedUser) : null;
+
+    socket.emit("join_room", { 
+      room: roomId, 
+      userName: currentUserName || "Anonymous Student",
+      userId: currentUser?._id // Add unique ID for deduplication
+    });
 
     // 3. Listen for incoming live messages
     const messageListener = (newMessage) => {
-      setMessages((prev) => [...prev, newMessage]);
+      console.log(`📨 LIVE MESSAGE RECEIVED!`);
+      console.log(`   Incoming Room: ${newMessage.room}`);
+      console.log(`   Browser Room:  ${roomId}`);
+      
+      if (String(newMessage.room) === String(roomId)) {
+        setMessages((prev) => [...prev, newMessage]);
+      } else {
+        console.warn("⚠️ Message ignored: Room IDs do not match!");
+      }
     };
 
-    // 4. Listen for admin attendance broadcast (the Magic Button!)
+    // 4. Listen for admin attendance broadcast
     const attendanceListener = (data) => {
+      console.log("🎯 ATTENDANCE PROMPT RECEIVED:", data);
       setAttendancePrompt(data);
       setAttendanceStatus('');
     };
 
+    // 5. Listen for user list updates
+    const userListListener = (users) => {
+      console.log("👥 ONLINE USERS UPDATED:", users);
+      setOnlineUsers(users);
+    };
+
     socket.on("receive_message", messageListener);
     socket.on("receive_attendance_prompt", attendanceListener);
+    socket.on("update_user_list", userListListener);
+    
+    socket.on("connect", () => console.log("✅ SOCKET CONNECTED:", socket.id));
+    socket.on("connect_error", (err) => console.error("❌ SOCKET CONNECTION ERROR:", err));
 
     // Cleanup when component unmounts
     return () => {
       socket.off("receive_message", messageListener);
       socket.off("receive_attendance_prompt", attendanceListener);
+      socket.off("update_user_list", userListListener);
     };
-  }, [roomId]);
+  }, [roomId, currentUserName]);
 
   // Auto-scroll to the bottom when new messages arrive
   useEffect(() => {
@@ -83,10 +111,61 @@ const Chat = ({ roomId, currentUserName }) => {
   };
 
   return (
-    <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', height: '450px', padding: '1rem' }}>
-      <h3 style={{ color: 'var(--accent-secondary)', marginBottom: '1rem', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.5rem' }}>
-        Live Chat
-      </h3>
+    <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', height: '450px', padding: '1rem', position: 'relative', overflow: 'hidden' }}>
+      
+      {/* Locked State Overlay */}
+      {!isMember && (
+        <div style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          width: '100%',
+          height: '100%',
+          background: 'rgba(15, 16, 22, 0.85)',
+          backdropFilter: 'blur(8px)',
+          zIndex: 10,
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          alignItems: 'center',
+          textAlign: 'center',
+          padding: '2rem'
+        }}>
+          <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🔒</div>
+          <h3 style={{ color: '#fff', marginBottom: '0.5rem' }}>Chat is Locked</h3>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '1.5rem' }}>
+            {lockedMessage || "Only approved members of this club can see and participate in the live conversation."}
+          </p>
+          <p style={{ fontSize: '0.8rem', color: 'var(--accent-primary)', fontWeight: 600 }}>
+            {lockedMessage ? "RSVP now to unlock!" : "Join the club and wait for admin approval to unlock!"}
+          </p>
+        </div>
+      )}
+
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.5rem' }}>
+        <h3 style={{ color: 'var(--accent-secondary)', margin: 0 }}>Live Chat</h3>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#4dff88', display: 'inline-block', boxShadow: '0 0 5px #4dff88' }}></span>
+          <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{onlineUsers.length} Online</span>
+        </div>
+      </div>
+
+      {/* Online Users Horizontal List */}
+      <div style={{ display: 'flex', gap: '0.5rem', overflowX: 'auto', marginBottom: '1rem', paddingBottom: '0.5rem' }} className="no-scrollbar">
+        {onlineUsers.map((user, i) => (
+          <div key={i} style={{ 
+            fontSize: '0.7rem', 
+            background: 'rgba(255,255,255,0.05)', 
+            padding: '0.2rem 0.6rem', 
+            borderRadius: '12px', 
+            whiteSpace: 'nowrap',
+            border: '1px solid rgba(255,255,255,0.1)',
+            color: user.userName === currentUserName ? 'var(--accent-primary)' : 'var(--text-secondary)'
+          }}>
+            {user.userName === currentUserName ? 'You' : user.userName}
+          </div>
+        ))}
+      </div>
 
       {/* Attendance Success Banner */}
       {attendanceStatus === 'success' && (

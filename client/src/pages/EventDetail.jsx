@@ -14,19 +14,19 @@ const EventDetail = () => {
   const currentUser = storedUser ? JSON.parse(storedUser) : null;
   const currentUserName = currentUser?.name || 'Anonymous';
 
+  const fetchEvent = async () => {
+    try {
+      const { data } = await API.get('/events');
+      const found = data.data.find(e => e._id === id);
+      setEvent(found || null);
+    } catch (err) {
+      console.error("Error fetching event:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchEvent = async () => {
-      try {
-        // Fetch all events and filter by ID (we'll add a getEvent endpoint later)
-        const { data } = await API.get('/events');
-        const found = data.data.find(e => e._id === id);
-        setEvent(found || null);
-      } catch (err) {
-        console.error("Error fetching event:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
     fetchEvent();
   }, [id]);
 
@@ -39,12 +39,20 @@ const EventDetail = () => {
     try {
       await API.post(`/events/${id}/rsvp`);
       setRsvpMessage("You're registered! See you there 🎉");
+      // Refresh event data to unlock the chat immediately!
+      await fetchEvent();
     } catch (err) {
       setRsvpMessage(err.response?.data?.error || 'Failed to RSVP.');
     } finally {
       setRsvpLoading(false);
     }
   };
+
+  // Check if user has RSVPed (Super Admin bypasses)
+  const isRSVPed = currentUser?.role === 'super_admin' || event?.attendees?.some(a => {
+    const attendeeId = typeof a.user === 'string' ? a.user : a.user?._id;
+    return attendeeId === currentUser?._id;
+  });
 
   if (loading) return <div style={{ padding: '2rem', color: 'var(--text-secondary)' }}>Loading Event...</div>;
   if (!event) return <div style={{ padding: '2rem', color: 'var(--accent-primary)' }}>Event not found.</div>;
@@ -163,7 +171,12 @@ const EventDetail = () => {
 
         {/* Right: Event-Specific Chat */}
         <div>
-          <Chat roomId={id} currentUserName={currentUserName} />
+          <Chat 
+            roomId={id} 
+            currentUserName={currentUserName} 
+            isMember={isRSVPed} 
+            lockedMessage="Only students who have RSVPed for this event can see and participate in the live conversation."
+          />
         </div>
       </div>
     </div>
